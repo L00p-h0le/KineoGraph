@@ -25,6 +25,7 @@ export default async function ComponentPage({ params }: Params) {
   const entry = entries.find((e) => e.slug === slug)
   if (!entry) notFound()
   const { previous, next } = neighbours(briefs, slug)
+  const media = briefs.find((e) => e.slug === slug)?.media
   const others = related(briefs, slug)
   const html = Object.fromEntries(await Promise.all(entry.files.flatMap((f) => (f.code === null ? [] : [highlight(f.name, f.code).then((h) => [f.name, h])]))))
 
@@ -33,7 +34,7 @@ export default async function ComponentPage({ params }: Params) {
       <Link href={`/components?category=${entry.category}`} className="text-quiet hover:text-ink">{categories[entry.category]}</Link>
       <h1 className="mt-1 text-3xl font-medium tracking-tight">{entry.name}</h1>
       {entry.description && <p className="mt-2 max-w-prose text-quiet">{entry.description}</p>}
-      <Playground key={slug} entry={entry} html={html} previous={previous?.slug} next={next?.slug} />
+      <Playground key={slug} entry={entry} still={media && `/previews/${slug}/landscape.webp?v=${media}`} html={html} previous={previous?.slug} next={next?.slug} />
       <PropsTable entry={entry} />
       {others.length > 0 && (
         <section className="mt-16">

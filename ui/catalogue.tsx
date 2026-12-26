@@ -80,10 +80,12 @@ export function Catalogue({ entries, problems }: { entries: Brief[]; problems: P
             className="w-full bg-transparent outline-none placeholder:text-quiet"
           />
         </label>
-        <select aria-label="Category" value={category ?? ""} onChange={(e) => change({ category: e.target.value })} className={field}>
-          <option value="">All components</option>
-          {filled.map((c) => <option key={c} value={c}>{categories[c]}</option>)}
-        </select>
+        {filled.length > 1 && (
+          <select aria-label="Category" value={category ?? ""} onChange={(e) => change({ category: e.target.value })} className={field}>
+            <option value="">All components</option>
+            {filled.map((c) => <option key={c} value={c}>{categories[c]}</option>)}
+          </select>
+        )}
         <select aria-label="Sort" value={sort} onChange={(e) => change({ sort: e.target.value === "name" ? "name" : null })} className={field}>
           <option value="newest">Newest</option>
           <option value="name">A–Z</option>

@@ -6,6 +6,7 @@ import type { Entry, Meta, Problem, Registry } from "../../lib/types.ts"
 import { findComponents, isText } from "./find.ts"
 import { readMeta } from "./meta.ts"
 import { createProgram, readProps } from "./props.ts"
+import { previewProblems } from "../previews.ts"
 
 const project = join(import.meta.dirname, "../..")
 const slashes = (path: string) => path.split(sep).join("/")
@@ -119,5 +120,10 @@ if (import.meta.main) {
   const { entries, problems } = await scanProject()
   console.log(`${entries.length} component${entries.length === 1 ? "" : "s"} ready`)
   for (const p of problems) console.error(`\ncomponents/${p.file}\n  ${p.message}`)
-  if (problems.length && process.argv.includes("--strict")) process.exit(1)
+  if (process.argv.includes("--strict")) {
+    const previews = JSON.parse(readFileSync(join(project, "data/previews.json"), "utf8"))
+    const old = previewProblems(entries, previews, join(project, "components"), join(project, "public/previews"))
+    if (old.length) console.error(`\n${old.join("\n")}\nRun: npm run record`)
+    if (problems.length || old.length) process.exit(1)
+  }
 }

@@ -36,8 +36,8 @@ export function Card({ entry }: { entry: Brief }) {
             {entry.media && (
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed when recorded */}
-                <img src={`/previews/${entry.slug}/wide.webp?v=${entry.media}`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
-                <video ref={clip} src={`/previews/${entry.slug}/wide.mp4?v=${entry.media}`} muted loop playsInline preload="none" className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${playing ? "" : "opacity-0"}`} />
+                <img src={`/previews/${entry.slug}/landscape.webp?v=${entry.media}`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+                <video ref={clip} src={`/previews/${entry.slug}/landscape.mp4?v=${entry.media}`} muted loop playsInline preload="none" className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${playing ? "" : "opacity-0"}`} />
               </>
             )}
           </div>

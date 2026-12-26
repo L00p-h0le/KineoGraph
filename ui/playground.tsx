@@ -18,7 +18,7 @@ const widths = { Desktop: null, Tablet: 768, Phone: 390 } as const
 const narrowest = 280
 const step = 16
 
-export function Playground({ entry, html, previous, next }: { entry: Entry; html: Record<string, string>; previous?: string; next?: string }) {
+export function Playground({ entry, still, html, previous, next }: { entry: Entry; still?: string; html: Record<string, string>; previous?: string; next?: string }) {
   const router = useRouter()
   const id = useId()
   const [tab, setTab] = useState<"Preview" | "Code">("Preview")
@@ -99,7 +99,7 @@ export function Playground({ entry, html, previous, next }: { entry: Entry; html
         <div ref={area} className="relative">
           <ViewTransition name={`stage-${entry.slug}`} share="stage" default="none">
             <div className="relative mx-auto h-[min(34rem,68vh)]" style={{ width: width === null ? "100%" : shownWidth }}>
-              <PreviewFrame slug={entry.slug} name={entry.name} values={changed} run={run} background={entry.background} onKey={goTo} onReset={reset} className={`h-full rounded-lg after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:border ${dragging ? "pointer-events-none" : ""}`} />
+              <PreviewFrame slug={entry.slug} name={entry.name} values={changed} run={run} background={entry.background} still={still} onKey={goTo} onReset={reset} className={`h-full rounded-lg after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:border ${dragging ? "pointer-events-none" : ""}`} />
               <div
                 role="slider"
                 tabIndex={0}

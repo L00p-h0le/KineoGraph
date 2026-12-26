@@ -12,6 +12,8 @@ type Props = {
   run?: number
   paused?: boolean
   background?: string
+  /** Shown until the component is ready. */
+  still?: string
   onKey?: (key: FrameKey) => void
   onReset?: () => void
   onReady?: () => void
@@ -19,7 +21,7 @@ type Props = {
 }
 
 /** Runs one component on a page of its own, so its styles and crashes stay there. */
-export function PreviewFrame({ slug, name, values = {}, run = 0, paused = false, background, onKey, onReset, onReady, className = "" }: Props) {
+export function PreviewFrame({ slug, name, values = {}, run = 0, paused = false, background, still, onKey, onReset, onReady, className = "" }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [state, setState] = useState<"loading" | "ready" | { error: string }>("loading")
@@ -63,7 +65,7 @@ export function PreviewFrame({ slug, name, values = {}, run = 0, paused = false,
   }, [run])
 
   return (
-    <div ref={box} className={`relative overflow-hidden ${className}`} style={{ background }}>
+    <div ref={box} className={`relative overflow-hidden ${className}`} style={{ background: still ? `${background} url("${still}") center / cover` : background }}>
       <iframe
         ref={frame}
         src={`/preview/${slug}`}
