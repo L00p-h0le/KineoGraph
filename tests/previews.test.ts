@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeEach, expect, test } from "vitest"
@@ -45,4 +45,10 @@ test("a loose component's clip carries its name, so it is not used for its neigh
   expect(ownClip(loose, root)).toBeUndefined()
   put("backgrounds/Glow.preview.mp4")
   expect(ownClip(loose, root)).toBe(join(root, "backgrounds/Glow.preview.mp4"))
+})
+test("recorded clips say which colours they use, or browsers guess wrong and show them duller", () => {
+  const recorded = globSync("public/previews/*/*.mp4", { cwd: join(import.meta.dirname, "..") })
+  expect(recorded.length).toBeGreaterThan(0)
+  const bt709 = Buffer.from("colrnclx\0\x01\0\x01\0\x01", "latin1")
+  expect(recorded.filter((file) => !readFileSync(join(import.meta.dirname, "..", file)).includes(bt709))).toEqual([])
 })

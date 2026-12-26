@@ -19,6 +19,9 @@ const blend = 0.5
 const frames = (seconds + blend) * fps
 const video = ["-an", "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
+/** Without all of these a browser guesses, and shows small clips in duller colours than the component's. */
+const colours = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"
+
 function ffmpeg(args: string[], input?: Buffer[]) {
   return new Promise<void>((resolve, reject) => {
     const run = spawn("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: ["pipe", "ignore", "pipe"] })
@@ -119,14 +122,14 @@ async function record(entry: Entry, browser: Browser, site: string) {
     const [width, height] = size
     const mp4 = join(folder, `${shape}.mp4`)
     if (own) {
-      await ffmpeg(["-i", own, "-t", "10", "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps}`, ...video, mp4])
+      await ffmpeg(["-i", own, "-t", "10", "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},${colours}`, ...video, mp4])
     } else {
       const pictures = await capture(browser, `${site}/preview/${entry.slug}`, size)
       // Starts half a second in, and ends by blending into that first half second, so it loops without a jump.
-      const loop = `[0:v]split[a][b];[a]trim=start=${blend},setpts=PTS-STARTPTS,fps=${fps},settb=AVTB[main];[b]trim=end=${blend},setpts=PTS-STARTPTS,fps=${fps},settb=AVTB[head];[main][head]xfade=duration=${blend}:offset=${seconds - blend},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`
-      await ffmpeg(["-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(fps), "-i", "-", "-filter_complex", loop, "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", ...video, mp4], pictures)
+      const loop = `[0:v]split[a][b];[a]trim=start=${blend},setpts=PTS-STARTPTS,fps=${fps},settb=AVTB[main];[b]trim=end=${blend},setpts=PTS-STARTPTS,fps=${fps},settb=AVTB[head];[main][head]xfade=duration=${blend}:offset=${seconds - blend},${colours}`
+      await ffmpeg(["-f", "image2pipe", "-c:v", "mjpeg", "-framerate", String(fps), "-i", "-", "-filter_complex", loop, ...video, mp4], pictures)
     }
-    await ffmpeg(["-ss", own ? "0" : String(seconds / 2), "-i", mp4, "-frames:v", "1", "-c:v", "libwebp", "-quality", "86", join(folder, `${shape}.webp`)])
+    await ffmpeg(["-ss", own ? "0" : String(seconds / 2), "-i", mp4, "-frames:v", "1", "-vf", "scale=out_color_matrix=bt601,format=yuv420p", "-c:v", "libwebp", "-quality", "86", join(folder, `${shape}.webp`)])
   }
 }
 

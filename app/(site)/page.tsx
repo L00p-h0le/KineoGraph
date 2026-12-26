@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation"
+import { briefs } from "@/lib/registry"
+import { Hero } from "@/ui/hero"
 
-// Replaced by the book in Task 8.
 export default function Home() {
-  redirect("/components")
+  return <Hero entries={briefs} />
 }
