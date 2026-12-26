@@ -1,4 +1,4 @@
-# Component library
+# KineoGraph
 
 A site that shows React components. Drop a component's files into a folder and it gets a card, a live page with settings and code, and a sheet in the book on the home page.
 
@@ -52,7 +52,7 @@ While recording, the pointer crosses the component and clicks its centre. If tha
 
 ## Before publishing
 
-- `site.config.ts`: the site's name, texts and address.
+- `site.config.ts`: the site's address, and its name and texts.
 - `LICENSE.md`: read it, then replace "Your name here" in both places. The draft note on `/license` disappears when you do.
 - `app/(site)/opengraph-image.png`: the picture shown when the home page is shared.
 - `npm run build` stops and says why if a component has a problem or no up-to-date preview.
