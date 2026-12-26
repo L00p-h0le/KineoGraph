@@ -80,3 +80,9 @@ test("widths, the resize handle and moving between components", async ({ page })
   await page.keyboard.press("[")
   await expect(page).toHaveURL(start)
 })
+
+test("an interrupted play() does not count as a crash", async ({ page }) => {
+  await page.goto("/components/ticker")
+  await expect.poll(async () => Number(await frame(page).getByTestId("count").textContent())).toBeGreaterThan(20)
+  await expect(page.getByText("This component stopped working")).toBeHidden()
+})

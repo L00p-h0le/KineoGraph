@@ -29,3 +29,16 @@ test("works when browser storage is blocked", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Favourite", exact: true })).toHaveAttribute("aria-pressed", "true")
   expect(errors).toEqual([])
 })
+
+test("favourites still change for the visit when storage is full", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("favourites", '["plain-red"]')
+    Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError") }
+  })
+  await page.goto("/components/plain-red", { waitUntil: "networkidle" })
+  const heart = page.getByRole("button", { name: "Favourite", exact: true })
+  for (const pressed of ["true", "false", "true", "false"]) {
+    await expect(heart).toHaveAttribute("aria-pressed", pressed)
+    await heart.click()
+  }
+})

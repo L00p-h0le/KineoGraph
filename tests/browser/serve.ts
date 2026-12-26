@@ -27,6 +27,7 @@ export function Ticker({ label = "Frames" }: { /** Shown before the count. */ la
   const out = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     let id = 0, n = 0
+    Promise.reject(new DOMException("The play() request was interrupted", "AbortError"))
     const tick = () => { out.current!.textContent = String(++n); id = requestAnimationFrame(tick) }
     id = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(id)

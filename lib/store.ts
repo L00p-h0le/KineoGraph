@@ -10,16 +10,20 @@ export function readStore<T>(key: string, fallback: T): T {
   }
 }
 
+/** False when it could not be saved. */
 export function writeStore(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
-    // Kept in memory for this visit only.
+    return false
   }
 }
 
 const none: Set<string> = new Set()
 let favourites: Set<string> | undefined
+/** Once saving fails, what is stored is old, so this visit goes by memory. */
+let saves = true
 const listeners = new Set<() => void>()
 
 function savedFavourites() {
@@ -29,10 +33,10 @@ function savedFavourites() {
 
 function toggleFavourite(slug: string) {
   // Read again first, so a second tab's favourites are not lost.
-  const next = savedFavourites()
+  const next = saves ? savedFavourites() : new Set(favourites)
   if (!next.delete(slug)) next.add(slug)
   favourites = next
-  writeStore("favourites", [...next])
+  saves = writeStore("favourites", [...next])
   listeners.forEach((listener) => listener())
 }
 

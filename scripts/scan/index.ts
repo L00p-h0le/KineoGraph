@@ -51,7 +51,7 @@ export async function scan(root: string, { added, now }: { added: Record<string,
 
     const hash = createHash("sha256")
     for (const file of [...item.files, ...(item.metaFile ? [item.metaFile] : [])])
-      hash.update(relative(item.dir, file)).update(isText(file) ? textOf(file) : readFileSync(file))
+      hash.update(slashes(relative(item.dir, file))).update(isText(file) ? textOf(file) : readFileSync(file))
 
     entries.push({
       slug: item.slug,

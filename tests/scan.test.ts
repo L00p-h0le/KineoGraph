@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, test } from "vitest"
+import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { scan } from "../scripts/scan/index.ts"
@@ -128,6 +129,22 @@ describe("files and packages", () => {
     expect(entry.packages).toEqual([{ name: "shiki", version: expect.stringMatching(/^\d+\./) }])
   })
 
+  test("the hash of a component with a subfolder is the same on Windows and Linux", async () => {
+    const files = { "Box.tsx": `import { n } from "./lib/n"\nexport const Box = () => <i>{n}</i>`, "lib/n.ts": "export const n = 1" }
+    const hash = createHash("sha256")
+    for (const [name, code] of Object.entries(files)) hash.update(name).update(code)
+    expect((await only(under("animations/box", files))).hash).toBe(hash.digest("hex").slice(0, 16))
+  })
+  test("what a stylesheet uses comes along", async () => {
+    const entry = await only(under("animations/box", {
+      "Box.tsx": `import "./box.css"\nexport const Box = () => <i />`,
+      "box.css": `@import "./base.css"; /* url(./gone.png) */
+        @font-face { src: url("./fonts/a.woff2?v=1#x") format("woff2"), url('b.woff') }
+        i { background: url(paper.png), url("data:image/svg+xml,%3Csvg/%3E"), url(https://example.com/x.png), url(#clip), url(/site.png) }`,
+      "base.css": "b {}", "fonts/a.woff2": "x", "b.woff": "x", "paper.png": "x",
+    }))
+    expect(entry.files.map((f) => f.name).toSorted()).toEqual(["Box.tsx", "b.woff", "base.css", "box.css", "fonts/a.woff2", "paper.png"])
+  })
   test("line endings do not change the hash, but the code does", async () => {
     const code = "export function Box() {\n  return <i />\n}\n"
     const hash = async (text: string) => (await only({ "animations/box/Box.tsx": text })).hash
@@ -175,6 +192,8 @@ describe("problems name the file and keep the rest working", () => {
     ["two possible exports", { "animations/bad/Bad.tsx": `export const One = () => <i />\nexport const Two = () => <i />` }, "Bad.tsx", /One.*Two/],
     ["a required prop without a value", { "animations/bad/Bad.tsx": box("{ text }: { text: string }").replace("Box", "Bad") }, "Bad.tsx", /"text".*meta\.ts/],
     ["an import from outside", { "animations/bad/Bad.tsx": `import { x } from "../../shared"\nexport const Bad = () => <i>{x}</i>`, "shared.ts": "export const x = 1" }, "Bad.tsx", /\.\.\/\.\.\/shared.*outside/],
+    ["a stylesheet using something outside", { "animations/bad/Bad.tsx": `import "./bad.css"\nexport const Bad = () => <i />`, "animations/bad/bad.css": `@import "../../tokens.css";`, "tokens.css": "" }, "bad.css", /\.\.\/\.\.\/tokens\.css.*outside/],
+    ["a stylesheet using something missing", { "animations/bad/Bad.tsx": `import "./bad.css"\nexport const Bad = () => <i />`, "animations/bad/bad.css": "i { background: url(gone.png) }" }, "bad.css", /gone\.png.*not found/],
     ["a site alias", { "animations/bad/Bad.tsx": `import { x } from "@/lib/x"\nexport const Bad = () => <i>{x}</i>` }, "Bad.tsx", /@\/lib\/x.*outside/],
     ["a missing file", { "animations/bad/Bad.tsx": `import "./gone.css"\nexport const Bad = () => <i />` }, "Bad.tsx", /\.\/gone\.css.*not found/],
     ["a missing package", { "animations/bad/Bad.tsx": `import x from "@acme/not-here/sub"\nexport const Bad = () => <i>{x}</i>` }, "Bad.tsx", /npm install @acme\/not-here/],

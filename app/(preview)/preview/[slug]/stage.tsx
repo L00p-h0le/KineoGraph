@@ -97,7 +97,10 @@ export function Stage({ slug }: { slug: string }) {
     const onError = (event: ErrorEvent) => {
       if (!event.message.startsWith("ResizeObserver loop")) fail(event.error ?? event.message)
     }
-    const onRejection = (event: PromiseRejectionEvent) => fail(event.reason)
+    const onRejection = (event: PromiseRejectionEvent) => {
+      // A play() or fetch that was interrupted or not allowed. The component is still fine.
+      if (!["AbortError", "NotAllowedError"].includes(event.reason?.name)) fail(event.reason)
+    }
     const onKey = (event: KeyboardEvent) => {
       const key = frameKey(event)
       if (key) send({ type: "key", key })

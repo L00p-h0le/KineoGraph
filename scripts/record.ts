@@ -68,14 +68,33 @@ async function shown(page: Page) {
   throw new Error("It did not show within 30 seconds.")
 }
 
-/** Steps the page's clock one frame at a time, so the clip is smooth however slow the component is to draw. */
-async function capture(browser: Browser, url: string, [width, height]: readonly [number, number]) {
+async function openPage(browser: Browser, [width, height]: readonly [number, number]) {
   const page = await browser.newPage({ viewport: { width, height } })
+  await page.addInitScript(() => {
+    const seen: FromFrame[] = ((window as unknown as Watched).seen = [])
+    window.addEventListener("message", (event) => seen.push(event.data))
+  })
+  return page
+}
+
+/** Throws when the component crashes. Its own clip would hide that. */
+async function opens(browser: Browser, url: string) {
+  const page = await openPage(browser, shapes.landscape)
   try {
-    await page.addInitScript(() => {
-      const seen: FromFrame[] = ((window as unknown as Watched).seen = [])
-      window.addEventListener("message", (event) => seen.push(event.data))
-    })
+    await page.goto(url)
+    await shown(page)
+    await page.waitForTimeout(1000)
+    await shown(page)
+  } finally {
+    await page.close()
+  }
+}
+
+/** Steps the page's clock one frame at a time, so the clip is smooth however slow the component is to draw. */
+async function capture(browser: Browser, url: string, size: readonly [number, number]) {
+  const [width, height] = size
+  const page = await openPage(browser, size)
+  try {
     await page.clock.install()
     await page.goto(url)
     await shown(page)
@@ -122,6 +141,7 @@ async function record(entry: Entry, browser: Browser, site: string) {
     const [width, height] = size
     const mp4 = join(folder, `${shape}.mp4`)
     if (own) {
+      await opens(browser, `${site}/preview/${entry.slug}`)
       await ffmpeg(["-i", own, "-t", "10", "-vf", `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},fps=${fps},${colours}`, ...video, mp4])
     } else {
       const pictures = await capture(browser, `${site}/preview/${entry.slug}`, size)
@@ -161,11 +181,11 @@ if (waiting.length) {
         console.error(`${entry.name}: ${message}`)
         process.exitCode = 1
       }
-      save()
     }
   } finally {
     await browser.close()
     site.close()
   }
 } else console.log("Every preview is up to date")
+// Once, at the end: a running site reloads when this file changes, under the component being recorded.
 save()

@@ -44,13 +44,24 @@ function walk(dir: string): string[] {
   })
 }
 
+/** Stylesheets, fonts and pictures a stylesheet uses. Written "./x", or as a package name for `@import "tailwindcss"`. */
+function importsOfCss(file: string) {
+  const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
+  const beside = (spec: string) => (spec.startsWith(".") ? spec : `./${spec}`)
+  const sheets = [...css.matchAll(/@import\s+["']([^"']+)["']/g)].map(([, spec]) => (resolveLocal(file, beside(spec)) ? beside(spec) : spec))
+  const urls = [...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]*))\s*\)/g)].map((m) => beside((m[1] ?? m[2] ?? m[3]).trim()))
+  // Not files of the component: data:, https:, //host, /from-the-site and #inside-an-svg.
+  return [...sheets, ...urls].filter((spec) => !/^(\.\/)?([a-z][a-z+.-]*:|\/|#|$)/i.test(spec))
+}
+
 function importsOf(file: string) {
+  if (file.endsWith(".css")) return importsOfCss(file)
   if (!/\.(tsx?|jsx?|mjs)$/.test(file)) return []
   return ts.preProcessFile(readFileSync(file, "utf8"), true, true).importedFiles.map((i) => i.fileName)
 }
 
 function resolveLocal(from: string, spec: string) {
-  const base = resolve(dirname(from), spec.replace(/\?.*$/, ""))
+  const base = resolve(dirname(from), spec.replace(/[?#].*$/, ""))
   const tries = ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx", "/index.ts"].map((end) => base + end)
   return tries.find((path) => existsSync(path) && statSync(path).isFile())
 }
