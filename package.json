@@ -1,0 +1,15 @@
+{
+  "name": "component-library",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "scan": "node scripts/scan/index.ts",
+    "record": "node scripts/record.ts",
+    "build": "node scripts/scan/index.ts --strict && next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "types": "tsc --noEmit"
+  }
+}
