@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name}: ${site.headline}`, template: `%s · ${site.name}` },
   description: site.description,
+  openGraph: { type: "website", siteName: site.name },
+  twitter: { card: "summary_large_image" },
 }
 export const viewport: Viewport = {
   themeColor: [

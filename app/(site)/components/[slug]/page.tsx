@@ -17,7 +17,13 @@ export const generateStaticParams = () => entries.map(({ slug }) => ({ slug }))
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params
   const entry = entries.find((e) => e.slug === slug)
-  return entry ? { title: entry.name, description: entry.description || site.description } : {}
+  if (!entry) return {}
+  const media = briefs.find((e) => e.slug === slug)?.media
+  return {
+    title: entry.name,
+    description: entry.description || site.description,
+    ...(media && { openGraph: { type: "website", siteName: site.name, images: { url: `/previews/${slug}/landscape.webp?v=${media}`, width: 960, height: 600, alt: `${entry.name} preview` } } }),
+  }
 }
 
 export default async function ComponentPage({ params }: Params) {
