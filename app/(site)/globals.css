@@ -39,7 +39,7 @@
 @layer base {
   html { background: var(--paper); scrollbar-gutter: stable; scroll-padding-top: 5rem; }
   body { background: var(--paper); color: var(--ink); font: 400 14px/1.55 var(--font-sans); -webkit-font-smoothing: antialiased; }
-  * { border-color: var(--line); }
+  *, ::before, ::after { border-color: var(--line); }
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: default; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
