@@ -1,0 +1,79 @@
+@import "tailwindcss" source(none);
+@source "..";
+@source "../../ui";
+
+@custom-variant dark (&:where([data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"] *));
+
+:root {
+  color-scheme: dark;
+  --paper: #0a0a0b;
+  --raised: #141416;
+  --ink: #dededf;
+  --quiet: #8b8b91;
+  --line: #ffffff17;
+  --code-string: #b9b39f;
+  --code-number: #a3b1bd;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #e5e5e3;
+  --raised: #eeeeec;
+  --ink: #1c1c1d;
+  --quiet: #626266;
+  --line: #0000001a;
+  --code-string: #6a5f3f;
+  --code-number: #42586b;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-line: var(--line);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html { background: var(--paper); scrollbar-gutter: stable; scroll-padding-top: 5rem; }
+  body { background: var(--paper); color: var(--ink); font: 400 14px/1.55 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  * { border-color: var(--line); }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  ::selection { background: color-mix(in oklab, var(--ink) 22%, transparent); }
+}
+
+/* Sliders: a hairline with a small square-shouldered thumb. */
+input[type="range"] { appearance: none; height: 20px; background: linear-gradient(var(--quiet), var(--quiet)) center / 100% 1px no-repeat; cursor: ew-resize; }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 7px; height: 16px; border-radius: 2px; background: var(--ink); outline: 4px solid var(--paper); }
+input[type="range"]::-moz-range-thumb { width: 7px; height: 16px; border: 0; border-radius: 2px; background: var(--ink); outline: 4px solid var(--paper); }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+
+.code { overflow: auto; padding: 1rem 1.125rem; font: 12.5px/1.7 var(--font-mono); tab-size: 2; }
+.code pre { background: none !important; width: max-content; min-width: 100%; }
+
+/* Opening a card carries its picture to the page. */
+::view-transition-group(.stage) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+.code {
+  --shiki-foreground: var(--ink);
+  --shiki-background: transparent;
+  --shiki-token-comment: var(--quiet);
+  --shiki-token-keyword: var(--quiet);
+  --shiki-token-punctuation: var(--quiet);
+  --shiki-token-string: var(--code-string);
+  --shiki-token-string-expression: var(--code-string);
+  --shiki-token-constant: var(--code-number);
+  --shiki-token-function: var(--ink);
+  --shiki-token-parameter: var(--ink);
+  --shiki-token-link: var(--ink);
+}
