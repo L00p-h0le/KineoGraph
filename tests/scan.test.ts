@@ -114,6 +114,20 @@ describe("files and packages", () => {
     expect(entry.files.map((f) => f.name).sort()).toEqual(["Card.tsx", "CardStack.tsx", "card.css"])
   })
 
+  test("loose components in one category can share files", async () => {
+    const { entries, problems } = await read({
+      "hairline/Bend.tsx": `import { Figure } from "./Figure"\nexport const Bend = () => <Figure />`,
+      "hairline/Fold.tsx": `import { Figure } from "./Figure"\nexport const Fold = () => <Figure />`,
+      "hairline/Figure.tsx": `import "./engine"\nexport function Figure() { return <i /> }`,
+      "hairline/engine.ts": `export {}`,
+    })
+    expect(problems).toEqual([])
+    expect(entries.map((e) => [e.category, e.name, e.files.map((f) => f.name)])).toEqual([
+      ["hairline", "Bend", ["Bend.tsx", "Figure.tsx", "engine.ts"]],
+      ["hairline", "Fold", ["Fold.tsx", "Figure.tsx", "engine.ts"]],
+    ])
+  })
+
   test("pictures are listed without their contents", async () => {
     const entry = await only({
       "animations/box/Box.tsx": `import photo from "./photo.png"\nexport function Box() { return <img src={photo.src} alt="" /> }`,

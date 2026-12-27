@@ -15,7 +15,7 @@ npm run test:browser   tests in a real browser
 
 ## Add a component
 
-1. Put its files in one of the four folders in `components/`: `animations`, `text-animations`, `micro-interactions` or `backgrounds`. Shaders go in `backgrounds`.
+1. Put its files in one of the six folders in `components/`: `animations`, `text-animations`, `micro-interactions`, `backgrounds`, `components` or `hairline`. Shaders go in `backgrounds`, line drawings in `hairline`, and ready-made parts of a page, such as forms and card stacks, in `components`.
    - A folder is one component: `backgrounds/spectrum-ring/SpectrumRing.tsx` and the files it uses.
    - A loose `.tsx` file is one too, together with the loose files it imports.
 2. With `npm run dev` running, it appears straight away. If something is missing, its card says what and in which file.

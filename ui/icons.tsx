@@ -6,6 +6,8 @@ const paths = {
   "text-animations": "M3 4V2.8h7V4M6.5 2.8V13M5 13h3M12.5 6v7",
   "micro-interactions": "M6 6l7 2.6-3 1.2L8.8 13zM6 2v1.6M2 6h1.6M3.2 3.2l1.1 1.1",
   backgrounds: "M2.5 3h11v10h-11zM2.5 10.5l3.5-3 2.6 2.2 2-1.6 2.9 2.4",
+  components: "M2.5 3h11v4h-11zM2.5 9.5h6V13h-6zM11 9.5h2.5V13H11z",
+  hairline: "M8 2l5.2 3v6L8 14l-5.2-3V5zM2.8 5 8 8l5.2-3M8 8v6",
   search: "M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM10.4 10.4 13.5 13.5",
   heart: "M8 13.2S2.5 10 2.5 6.3A2.8 2.8 0 0 1 8 5.2a2.8 2.8 0 0 1 5.5 1.1C13.5 10 8 13.2 8 13.2z",
   desktop: "M2 3h12v8H2zM6 13.5h4",

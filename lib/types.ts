@@ -3,6 +3,8 @@ export const categories = {
   "text-animations": "Text animations",
   "micro-interactions": "Micro interactions",
   backgrounds: "Backgrounds",
+  components: "Components",
+  hairline: "Hairline",
 } as const
 export type Category = keyof typeof categories
 
