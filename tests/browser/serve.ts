@@ -1,4 +1,4 @@
-// Runs the site from a temporary copy with extra components, so tests never touch the real ones.
+// Runs the site from a temporary copy with Spectrum Ring and a few made-up components, so tests never touch the real ones or depend on how many there are.
 import { spawn } from "node:child_process"
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -7,7 +7,7 @@ const project = join(import.meta.dirname, "../..")
 const site = join(project, "tests/.tmp/site")
 rmSync(site, { recursive: true, force: true })
 mkdirSync(site, { recursive: true })
-for (const item of ["app", "components", "data", "lib", "public", "scripts", "ui", "next.config.ts", "package.json", "postcss.config.mjs", "site.config.ts", "tsconfig.json", "types.d.ts", "LICENSE.md"])
+for (const item of ["app", "components/backgrounds/spectrum-ring", "data", "lib", "public", "scripts", "ui", "next.config.ts", "package.json", "postcss.config.mjs", "site.config.ts", "tsconfig.json", "types.d.ts", "LICENSE.md"])
   try {
     cpSync(join(project, item), join(site, item), { recursive: true })
   } catch (error) {
