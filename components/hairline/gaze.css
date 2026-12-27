@@ -1,0 +1,8 @@
+/* A cube's lines go from grey to bright with how near it is: figure.ts sets --near on each cube, from a spring,
+   so the lines follow it as they are, with no transition of their own. The inner edge stays softer than the outline. */
+@layer components {
+  [data-hairline="gaze"] > svg {
+    .sil { stroke: color-mix(in oklab, var(--hl-hi) var(--near), var(--hl-edge)); transition: none; }
+    .nf { stroke: color-mix(in oklab, var(--hl-hi) calc(var(--near) * 0.55), var(--hl-mid)); transition: none; }
+  }
+}

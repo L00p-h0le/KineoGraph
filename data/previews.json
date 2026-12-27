@@ -2,5 +2,25 @@
   "spectrum-ring": {
     "hash": "bf60d7fd73922a1c",
     "ok": true
+  },
+  "bend": {
+    "hash": "9f1add72eee931fa",
+    "ok": true
+  },
+  "folder": {
+    "hash": "ac017a8cf99e24f6",
+    "ok": true
+  },
+  "gaze": {
+    "hash": "3980c61c06559a97",
+    "ok": true
+  },
+  "macintosh": {
+    "hash": "33786e558b15aa63",
+    "ok": true
+  },
+  "topple": {
+    "hash": "865345b53112dc26",
+    "ok": true
   }
 }
